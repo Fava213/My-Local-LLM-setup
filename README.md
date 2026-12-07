@@ -1,7 +1,8 @@
 # My-Local-LLM-setup
 ここでは私がローカルLLMの環境構築をした際の開発背景や実物を乗せています。
 私の作成物がどのようなものか知りたい場合は、下記から
-
+https://github.com/Fava213/My-Server<br>
+<br>
 ## ローカルLLM環境の構築
 ### 使用モデル
 Qwen 8B<br>
