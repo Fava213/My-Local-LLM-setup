@@ -1,54 +1,17 @@
-# My-Local-LLM-setup
-ここでは私の開発物のうち、ローカルLLMの環境構築をした際の開発背景や実物を乗せています。
-私の全開発物がどのようなものか知りたい場合は、下記から<br>
-https://github.com/Fava213/My-Server<br>
-<br>
-## ローカルLLM環境の構築
-### 使用モデル
-Qwen 8B<br>
-Qwen 14B<br>
-Qwen 32B<br>
-GPT-OSS 20B<br>
-Qwen 3.6 35B-A3B Q5_K_M<br>
-Gemma4 26B-A4B Q8_0（現在使用モデル）<br>
-### 開発経緯
-開発の経緯は非常にシンプルです<br>
-1　企業が作成したAIアプリの課金機能が億劫に感じられた<br>
-2　企業が作成したAIアプリ内のAIの検閲を避けたかった<br>
-3　自分のPCでAIを動かすことに対する単純なロマン<br>
-しかし、私は実際に得ローカルLLMを動かしてみて気づいたこととして、chatgptのようなAIに比べて回答精度、情報の鮮度、会話の自然さ、操作性などで課題があることを発見しました<br>
-#### 私はこれを「ローカルLLMだから仕方ない」と妥協したくはありませんでした。
-今の時点でできないのであれば、自分で作れば良い。プログラムが分からなければAIと相談しながらコードを組み上げれば良い。大事なのは方向性と実装したいものを明確化させることだと思いました。<br>
-そこで、AIサーバーを1から自作してみることにしました。<br>
-<br>
-### 開発の流れ
-#### 1 ローカルLLMとの出会い。
-まず、AIを動かしてみたいと思い、何を導入できればAIが動くのかを調べました。様々なソフトがある中、とりあえず私はollamaというソフトを使ってAIを導入してみることにしました。<br>
-ollamaを導入し、セットアップを終わらせた後、chatgptに導入方法を教えてもらいながらAIを導入しました。最初は、デスクトップPC上にQwen 8Bを乗せて行うことにしました。しかし、まだサーバー用PCも組んでいない状態で、VRAMを気にした構成になっていなかったのもあり、モデルの量ならびにキャッシュのほぼをRAMの32GBメモリの上に積んで行っていました。このため、速度としてはかなり遅かったです。この時はまだ、ローカルLLMは夢のまた夢だと感じており、ローカルLLM自体も家庭的にできるものというよりかは、企業が研究している先進的技術というものだと思っていました。このため、当時はまだここまでAIを現実的に動かそうとは思っていませんでした。
-#### 2 Tesla M10の導入
-AIを動かしている中で、自分でもAIが明らかに遅い理由がVRAMだけではなく、RAMがかかわってきているからだというのはわかっていました。また、パラメータ数が多ければ多いほど、返答の際の精度がよいという話も調べていました。そのため、もしかしたらAIを使えば自分の持っている知識だけでもローカルLLMを実用的に動かすことができるのではないか？と考えます。そこでまずは、中古のGPUで安いものでVRAMが稼げるものを積んですべてをVRAMの中に収めて行えば返答速度と精度を向上させようと考えました。しかし、現行のGPUはどれも高騰していて高すぎるし、その中古を調べても値段が下がっていない。どうしようと思って中古市場を見ていると、Tesla M10というものを発見しました。<br>
-<br>
-Tesla M10は2014年にNVIDIAが発表したMaxwell世代のサーバー用GPUです。大きな特徴はその圧倒的なVRAM量で、32GBを積んでいます。しかしこの32GBVRAMの配分が特殊で、一般的なGPUのように32GBを一括で積んでいるわけではなく、8GBVRAMのグラフィックボードを4つ積んでいることで32GBとしているGPUです。というのも、このGPUはもともと仮想デスクトップを作成して社員に振り分けるなどといった使用を目的として開発されたGPUです。このため、一括で32GBフルでVRAMを使おうとなった場合に、32GBのVRAMを積んでいるGPUに比べて通信が遅くなるというデメリットがあります。このため、一般市場ではあまり需要が高くなく、値段としても比較的控え目になることが多いです。ただ、私はそこを突いたわけです。<br>
-<br>
-私の条件は安くVRAMを稼ぐこと。そしてモデルのすべてをVRAMの中に収めることによって速度の底上げを行うこと。特に大事なのは、VRAMにしっかり収めて行うという前提をしっかりすることでした。このため、自分の目的自体はTesla M10で十分行うことができました。また、当時Tesla M10が約9000円という破格で販売されていたのもとても大きく、私はTesla M10を購入し、Tesla M10を使って本格的にAIを動かしてみることにしました。<br>
-#### 3 Tesla M10の運用
-私は早速Tesla M10を使用し、windowsで動かしてみることにしました。当時はまだサーバー用PCのマザーボードも所持していない状態であったため、とりあえず私のデスクトップPCの上にのせて使用してみることにしました。<br>
-当時はGTX970+Ryzen7 1700をメインデスクトップPCのパーツとして使用していましたが、このGTX970をTesla M10に変更し、CPUをRyzen5 2400Gにし内臓GPUによる運用に変更することでスタートさせました。<br>
-しかし、ここで最初の関門が現れます。
-##### 3-1 冷却問題
-Tesla M10はかなりの電力を消費するGPUです。約225Wの電力を消費するといわれています。しかも、225Wの電力を消費しアツアツになるにも関わらず、冷却装置が一切ついていないという本当にTheサーバー用GPUみたいなGPUになっています。このため、いかに冷却をするかというところが非常に大事になってきます。<br>
-最初の間は自分が持っていたケースファンを使って定格運用していましたが、後々それが痛い目をみるのはまた別のお話。
-##### 3-2 PCが動かない
-パッシブ冷却機能をケースファンによっていったんはしのぎ、実際にさして動かしたたところ今度はPCが動きませんでした。そこでまずは、PCによくある異なるハードウェアを使用した際のBIOS情報との不一致が原因だと考え、CMOSクリアを試しました。CMOSクリアをしたことにより起動をすることができましたが、起動後、再起動を試すとまた起動しなくなりました。何かがおかしい。<br>
-ここで私はBIOSの設定に目を付けました。もともとサーバーで運用されていたTesla M10ならではの固有の設定項目があるのではないかと考え、chatgptに話を聞くと、以下の設定が必要であることがわかりました。<br>
-##### 1 Primary Video Device PCEI→IGFX
-##### 2 Above 4G Decoding Disabled→Enabled
-##### 3 Lunch CSM Enabled→Disabled
-※この設定はあくまでASUSのマザーボードでの設定項目であるため、他社のマザーボードだと設定項目の名称が違う場合があります。<br>
-1つ1つ具体的にどのような設定なのかを見ていきましょう。
-##### 1 Primary Video Device PCEI→IGFX
-これは、PCを起動する際の映像出力において、何を使用して映像出力を行うかの設定になります。PCIEは外付けグラフィックボードから映像出力を行う設定で、IGFXは内蔵GPUを使用して映像出力を行う設定です。今回は、2400Gによる内蔵GPUでのグラフィック出力をしなければならないため、IGFXにする必要があります。また、デフォルトはPCIEになっていますが、本来グラフィックボードを指しているのにグラフィックを内蔵GPUで行うという機会が少ないため、意外と見落としがちなところに注意が必要です。
-##### 2 Above 4G Decoding Disabled→Enabled
-PCがGPUに対して様々な指示をするにおけるメモリアドレスの空間を拡張するための設定です。まぁ難しいのでVRAM容量が多いGPUやTesla M10のような複雑なGPUではとりあえずEnabledにしておきましょう。
-##### 3 Lunch CSM Enabled→Disabled
-多分この設定が一番皆さんの中でなじみが深いと思います。Legacy bootとの互換性を保ち、Legacy bootとUEFI bootの両方を使用可能にする設定ですね。今回の場合、なぜか知らないですけどCSMを無効化しないと起動ができませんでした。ここの詳しい原因については、まだ私もわかっていません。
+# Local AI Discord Bot
+
+This package connects a Discord bot to local chat and support services.
+
+## Local configuration
+
+Set `DISCORD_CHANNEL_GENERAL_ID` and/or `DISCORD_CHANNEL_SUPPORT_ID` to the Discord channel IDs where the bot may respond. Optional labels and service URLs use `DISCORD_CHANNEL_GENERAL_LABEL`, `DISCORD_CHANNEL_SUPPORT_LABEL`, `LOCAL_AI_CHAT_URL`, and `LOCAL_AI_SUPPORT_URL`.
+
+Create a local, untracked `discord_config.json` next to `discord_local_ai.py` with the bot token:
+
+```json
+{"bot_token": "YOUR_DISCORD_BOT_TOKEN"}
+```
+
+Keep this file private. The local channel settings file and conversation histories are intentionally not included in this package.
+
+Install dependencies with `install_windows.bat`, then start with `start_windows.bat`. The WebUI services and Ollama must be running on the configured host.
